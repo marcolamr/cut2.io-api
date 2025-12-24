@@ -4,6 +4,7 @@ import {
   Injectable,
   NestInterceptor,
 } from '@nestjs/common';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Observable, tap } from 'rxjs';
 
 import { LoggerService } from './logger.service';
@@ -15,7 +16,8 @@ export class HttpLoggerInterceptor implements NestInterceptor {
   }
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<FastifyRequest>();
+
     const { method, url, body, query, params } = request;
     const userAgent = request.headers['user-agent'] || '';
     const ip = request.ip;
@@ -25,7 +27,7 @@ export class HttpLoggerInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap({
         next: (data) => {
-          const response = context.switchToHttp().getResponse();
+          const response = context.switchToHttp().getResponse<FastifyReply>();
           const { statusCode } = response;
           const duration = Date.now() - startTime;
 
@@ -46,7 +48,7 @@ export class HttpLoggerInterceptor implements NestInterceptor {
             'HTTP',
           );
         },
-        error: (error) => {
+        error: (error: Error) => {
           const duration = Date.now() - startTime;
 
           this.logger.error(
@@ -67,7 +69,7 @@ export class HttpLoggerInterceptor implements NestInterceptor {
     );
   }
 
-  private sanitizeBody(body: any): any {
+  private sanitizeBody(body: unknown): unknown {
     if (!body) return body;
 
     const sensitiveFields = ['password', 'token', 'apiKey', 'secret'];
