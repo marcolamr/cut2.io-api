@@ -1,0 +1,10 @@
+@host = http://localhost:3000
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJuNWh5ZHZnZGk5ZGZsc2c5M2hucnZyNHMiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY2NTg2MzIyLCJleHAiOjE3NjcxOTExMjJ9.Lf8xxr_4lO4-BLJVb0eGm_QCUVI6MuxidMtrmHSqWiM
+
+GET {{host}}/users/me HTTP/1.1
+authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/ HTTP/1.1
+authorization: Bearer {{token}}
