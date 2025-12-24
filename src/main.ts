@@ -6,18 +6,23 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { Logger } from 'nestjs-pino';
 
 import { AppModule } from '~/app.module';
 
 async function bootstrap() {
   const adapter = new FastifyAdapter({
-    logger: true,
+    logger: false,
   });
 
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     adapter,
+    { bufferLogs: true },
   );
+
+  app.useLogger(app.get(Logger));
+  app.flushLogs();
 
   app.enableShutdownHooks();
 
@@ -28,6 +33,11 @@ async function bootstrap() {
     credentials: true,
   });
 
-  await app.listen(process.env.PORT ?? 3000);
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port, '0.0.0.0');
+
+  const logger = app.get(Logger);
+  logger.log(`Application is running on: http://localhost:${port}`);
+  logger.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 }
 void bootstrap();
